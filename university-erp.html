@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniERP — University Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0b0f1a;--bg2:#111827;--bg3:#1a2235;--bg4:#212d42;
+  --surface:#1e2a3d;--surface2:#243048;
+  --border:#2e3f5c;--border2:#3a4f72;
+  --text:#e8edf5;--text2:#9aabc4;--text3:#6b7f9e;
+  --blue:#4f8ef7;--blue2:#3a7aed;--blue-bg:#111e38;
+  --green:#34c98a;--green-bg:#0a2018;
+  --amber:#f59e0b;--amber-bg:#21180a;
+  --red:#f87171;--red-bg:#220e0e;
+  --purple:#a78bfa;--purple-bg:#16103a;
+  --teal:#2dd4bf;--teal-bg:#081e1c;
+  --coral:#fb7185;
+  --r:12px;--rsm:8px;--rlg:16px;
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+  --sw:240px;--tr:0.18s ease;
+}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+button{font-family:var(--fb);cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:var(--fb)}
+
+/* ── LOGIN ── */
+.login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg)}
+.login-page::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 25% 25%,rgba(79,142,247,0.13) 0%,transparent 55%),radial-gradient(ellipse at 80% 75%,rgba(167,139,250,0.09) 0%,transparent 50%);pointer-events:none}
+.lcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rlg);padding:2.5rem;width:100%;max-width:420px;position:relative;z-index:1}
+.llogo{display:flex;align-items:center;gap:12px;margin-bottom:2rem}
+.llogo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.llogo-text{font-family:var(--fh);font-size:20px;font-weight:700}
+.ltitle{font-family:var(--fh);font-size:26px;font-weight:800;margin-bottom:4px}
+.lsub{font-size:13px;color:var(--text3);margin-bottom:2rem}
+.flabel{display:block;font-size:11px;font-weight:600;color:var(--text3);margin-bottom:6px;letter-spacing:0.05em;text-transform:uppercase}
+.finput{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 14px;color:var(--text);font-size:14px;outline:none;transition:border var(--tr)}
+.finput:focus{border-color:var(--blue)}
+.fsel{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 14px;color:var(--text);font-size:14px;outline:none;cursor:pointer}
+.fsel option{background:var(--bg3)}
+.fgroup{margin-bottom:1.2rem}
+.btn-pri{width:100%;background:linear-gradient(135deg,var(--blue),#2563eb);color:#fff;padding:12px;border-radius:var(--rsm);font-size:14px;font-weight:600;letter-spacing:0.02em;border:none;cursor:pointer;transition:opacity var(--tr)}
+.btn-pri:hover{opacity:0.88}
+.demo-wrap{margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.demo-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;font-weight:600}
+.demo-row{display:flex;gap:8px}
+.dbtn{flex:1;padding:9px 8px;border:1px solid var(--border);border-radius:var(--rsm);background:var(--bg3);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;transition:all var(--tr);text-align:center}
+.dbtn:hover,.dbtn.sel{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+
+/* ── LAYOUT ── */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sw);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+.slogo{padding:1.2rem 1rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.slogo-ico{width:34px;height:34px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.slogo-txt{font-family:var(--fh);font-size:17px;font-weight:700}
+.snav{flex:1;padding:0.8rem 0}
+.snav-sec{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;padding:0.6rem 1rem 0.2rem;font-weight:600}
+.nitem{display:flex;align-items:center;gap:10px;padding:9px 1rem;color:var(--text2);cursor:pointer;transition:all var(--tr);border-left:3px solid transparent;font-size:13.5px}
+.nitem:hover{background:var(--bg3);color:var(--text)}
+.nitem.active{background:var(--blue-bg);color:var(--blue);border-left-color:var(--blue);font-weight:500}
+.nico{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.sbot{padding:1rem;border-top:1px solid var(--border)}
+.ucard{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg3);border-radius:var(--rsm)}
+.avt{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.uname{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urole{font-size:11px;color:var(--text3)}
+
+/* ── TOPBAR ── */
+.mainwrap{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:60px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;position:sticky;top:0;z-index:50}
+.tsearch{position:relative;flex:1;max-width:300px}
+.tsearch input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:7px 14px 7px 34px;color:var(--text);font-size:13px;outline:none}
+.tsearch input:focus{border-color:var(--blue)}
+.tsi{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.tsp{flex:1}
+.tacts{display:flex;align-items:center;gap:10px}
+.rbadge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase}
+.rbadge.student{background:var(--green-bg);color:var(--green)}
+.rbadge.faculty{background:var(--blue-bg);color:var(--blue)}
+.rbadge.admin{background:var(--purple-bg);color:var(--purple)}
+.nbtn{position:relative;width:36px;height:36px;border-radius:var(--rsm);background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+.ndot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--red);border-radius:50%;border:2px solid var(--bg2)}
+
+/* ── PAGE ── */
+.pcontent{flex:1;padding:1.5rem;overflow-y:auto}
+.pheader{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap}
+.ptitle{font-family:var(--fh);font-size:22px;font-weight:800}
+.psub{font-size:13px;color:var(--text3);margin-top:3px}
+.btn{padding:8px 16px;border-radius:var(--rsm);font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all var(--tr)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-blue{background:var(--blue);color:#fff;border:1px solid var(--blue)}
+.btn-blue:hover{background:var(--blue2)}
+.btn-green{background:var(--green);color:#052010;border:none;font-weight:600}
+.btn-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red)}
+.btn-amber{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+
+/* ── STAT CARDS ── */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1.5rem}
+.scard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;position:relative;overflow:hidden;transition:border-color var(--tr)}
+.scard:hover{border-color:var(--border2)}
+.scard-ic{position:absolute;top:12px;right:14px;font-size:24px;opacity:0.5}
+.scard-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:8px}
+.scard-val{font-family:var(--fh);font-size:30px;font-weight:800;line-height:1;margin-bottom:4px}
+.scard-dt{font-size:12px;color:var(--text3)}
+.scard-dt.up{color:var(--green)}.scard-dt.dn{color:var(--red)}
+
+/* ── CARD ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;margin-bottom:1rem}
+.ctitle{font-family:var(--fh);font-size:15px;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ctitle-left{display:flex;align-items:center;gap:8px}
+
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.g12{display:grid;grid-template-columns:1fr 2fr;gap:1rem}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:1rem}
+@media(max-width:900px){.g2,.g3,.g12,.g21{grid-template-columns:1fr}}
+
+/* ── TABLE ── */
+.twrap{overflow-x:auto;border-radius:var(--rsm)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;padding:9px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;background:var(--bg3)}
+td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(79,142,247,0.04);color:var(--text)}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.bg{background:var(--green-bg);color:var(--green)}
+.br{background:var(--red-bg);color:var(--red)}
+.ba{background:var(--amber-bg);color:var(--amber)}
+.bb{background:var(--blue-bg);color:var(--blue)}
+.bp{background:var(--purple-bg);color:var(--purple)}
+.bt{background:var(--teal-bg);color:var(--teal)}
+
+/* ── PROGRESS ── */
+.prog{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-top:5px}
+.prog-f{height:100%;border-radius:3px;transition:width 0.5s ease}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;background:var(--bg3);padding:4px;border-radius:var(--rsm);margin-bottom:1.2rem;flex-wrap:wrap;border:1px solid var(--border)}
+.tab{padding:7px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;color:var(--text3);transition:all var(--tr)}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.4)}
+
+/* ── SUBJECT CARD ── */
+.subgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+.subcrd{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:all var(--tr)}
+.subcrd:hover{border-color:var(--border2);transform:translateY(-2px)}
+.subcode{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
+.subname{font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:10px}
+.subtags{display:flex;gap:6px;flex-wrap:wrap}
+.subtag{font-size:11px;padding:3px 8px;border-radius:4px;font-weight:500}
+
+/* ── CHART ── */
+.cwrap{position:relative;width:100%;height:220px}
+.cwrap-sm{position:relative;width:100%;height:180px}
+.cwrap-lg{position:relative;width:100%;height:280px}
+
+/* ── MODAL ── */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:2000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rlg);padding:2rem;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;position:relative}
+.mtitle{font-family:var(--fh);font-size:18px;font-weight:700;margin-bottom:1.5rem}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
+.mclose{position:absolute;top:1rem;right:1rem;font-size:18px;color:var(--text3);cursor:pointer;background:none;border:none;padding:4px;line-height:1}
+.mclose:hover{color:var(--text)}
+
+/* ── UPLOAD ZONE ── */
+.upzone{border:2px dashed var(--border);border-radius:var(--r);padding:2rem;text-align:center;cursor:pointer;transition:all var(--tr);color:var(--text3)}
+.upzone:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.upzone-ico{font-size:28px;margin-bottom:8px}
+
+/* ── GRADE CHIP ── */
+.gchip{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-weight:700;font-size:13px}
+.gO{background:#0a2018;color:var(--green)}
+.gA{background:var(--blue-bg);color:var(--blue)}
+.gB{background:var(--purple-bg);color:var(--purple)}
+.gC{background:var(--amber-bg);color:var(--amber)}
+.gF{background:var(--red-bg);color:var(--red)}
+
+/* ── NOTIF ITEM ── */
+.nitm{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.nitm:last-child{border-bottom:none}
+.ndoti{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.nmsg{font-size:13px;color:var(--text2);line-height:1.5}
+.ntitle{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.ntime{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── SEARCH ROW ── */
+.srow{display:flex;gap:10px;margin-bottom:1rem;align-items:center;flex-wrap:wrap}
+.sinput{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);padding:8px 14px;color:var(--text);font-size:13px;outline:none;flex:1;min-width:160px;max-width:280px}
+.sinput:focus{border-color:var(--blue)}
+
+/* ── PROFILE ── */
+.profile-hero{display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem}
+.profile-avt{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex-shrink:0}
+.profile-name{font-family:var(--fh);font-size:22px;font-weight:700;margin-bottom:4px}
+
+/* ── ANIMS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp 0.28s ease forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--border2)}
+
+/* ── DIVIDER ── */
+.div{border-top:1px solid var(--border);margin:1rem 0}
+
+/* ── SETTINGS ── */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border-bottom:none}
+.toggle{width:42px;height:24px;background:var(--bg3);border:1px solid var(--border);border-radius:12px;position:relative;cursor:pointer;transition:all 0.2s}
+.toggle.on{background:var(--blue);border-color:var(--blue)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left 0.2s}
+.toggle.on::after{left:21px}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-ico{font-size:40px;margin-bottom:12px;opacity:0.6}
+.empty-txt{font-size:14px}
+
+/* chart legend */
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:12px;color:var(--text3)}
+.leg-item{display:flex;align-items:center;gap:5px}
+.leg-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══════════════════════════════════
+// MOCK DATABASE (Supabase schema)
+// ═══════════════════════════════════
+const DB = {
+  users:[
+    {id:'u1',email:'student@uni.edu',password:'student123',role:'student',name:'Arjun Sharma',avatar:'AS'},
+    {id:'u2',email:'faculty@uni.edu',password:'faculty123',role:'faculty',name:'Dr. Priya Mehta',avatar:'PM'},
+    {id:'u3',email:'admin@uni.edu',password:'admin123',role:'admin',name:'Rajesh Verma',avatar:'RV'},
+    {id:'u4',email:'sneha@uni.edu',password:'student123',role:'student',name:'Sneha Patel',avatar:'SP'},
+    {id:'u5',email:'rohan@uni.edu',password:'student123',role:'student',name:'Rohan Das',avatar:'RD'},
+  ],
+  students:[
+    {id:'s1',user_id:'u1',rollno:'CS2021001',year:'TY',branch:'CS',cgpa:8.7,credits:120,name:'Arjun Sharma'},
+    {id:'s2',user_id:'u4',rollno:'CS2021002',year:'TY',branch:'CS',cgpa:7.9,credits:118,name:'Sneha Patel'},
+    {id:'s3',user_id:'u5',rollno:'CS2021003',year:'TY',branch:'CS',cgpa:9.1,credits:122,name:'Rohan Das'},
+    {id:'s4',user_id:null,rollno:'CS2022001',year:'SY',branch:'CS',cgpa:8.2,credits:60,name:'Kiran Joshi'},
+    {id:'s5',user_id:null,rollno:'CS2022002',year:'SY',branch:'CS',cgpa:7.5,credits:58,name:'Meera Singh'},
+    {id:'s6',user_id:null,rollno:'CS2022003',year:'SY',branch:'CS',cgpa:6.8,credits:55,name:'Amit Kumar'},
+    {id:'s7',user_id:null,rollno:'FY2023001',year:'FY',branch:'CS',cgpa:7.2,credits:20,name:'Nisha Rao'},
+    {id:'s8',user_id:null,rollno:'BE2020001',year:'BE',branch:'CS',cgpa:8.5,credits:180,name:'Deepak Pillai'},
+  ],
+  faculty:[
+    {id:'f1',user_id:'u2',empid:'FAC001',dept:'CS',desig:'Assistant Professor',name:'Dr. Priya Mehta',subs:['sub1','sub2','sub3','sub4']},
+    {id:'f2',user_id:null,empid:'FAC002',dept:'CS',desig:'Professor',name:'Dr. Suresh Nair',subs:['sub5']},
+    {id:'f3',user_id:null,empid:'FAC003',dept:'CS',desig:'Associate Professor',name:'Dr. Anita Roy',subs:['sub6']},
+  ],
+  subjects:[
+    {id:'sub1',code:'CS301',name:'Data Structures & Algorithms',credits:4,year:'TY',sem:5,fid:'f1'},
+    {id:'sub2',code:'CS302',name:'Operating Systems',credits:4,year:'TY',sem:5,fid:'f1'},
+    {id:'sub3',code:'CS303',name:'Database Management Systems',credits:3,year:'TY',sem:5,fid:'f1'},
+    {id:'sub4',code:'CS304',name:'Computer Networks',credits:3,year:'TY',sem:5,fid:'f1'},
+    {id:'sub5',code:'CS201',name:'Data Science Fundamentals',credits:4,year:'SY',sem:3,fid:'f2'},
+    {id:'sub6',code:'CS101',name:'Programming in C',credits:4,year:'FY',sem:1,fid:'f3'},
+  ],
+  attendance:[
+    {id:'a1',sid:'s1',subid:'sub1',present:38,total:44},
+    {id:'a2',sid:'s1',subid:'sub2',present:40,total:44},
+    {id:'a3',sid:'s1',subid:'sub3',present:30,total:40},
+    {id:'a4',sid:'s1',subid:'sub4',present:35,total:40},
+    {id:'a5',sid:'s2',subid:'sub1',present:36,total:44},
+    {id:'a6',sid:'s2',subid:'sub2',present:38,total:44},
+    {id:'a7',sid:'s3',subid:'sub1',present:42,total:44},
+    {id:'a8',sid:'s3',subid:'sub2',present:41,total:44},
+    {id:'a9',sid:'s4',subid:'sub5',present:28,total:36},
+    {id:'a10',sid:'s5',subid:'sub5',present:30,total:36},
+  ],
+  results:[
+    {id:'r1',sid:'s1',subid:'sub1',mid:42,end:72,asgn:18,total:82,grade:'O'},
+    {id:'r2',sid:'s1',subid:'sub2',mid:38,end:65,asgn:15,total:78,grade:'A'},
+    {id:'r3',sid:'s1',subid:'sub3',mid:35,end:60,asgn:17,total:72,grade:'A'},
+    {id:'r4',sid:'s1',subid:'sub4',mid:30,end:55,asgn:12,total:67,grade:'B'},
+    {id:'r5',sid:'s2',subid:'sub1',mid:36,end:60,asgn:15,total:74,grade:'A'},
+    {id:'r6',sid:'s2',subid:'sub2',mid:34,end:58,asgn:14,total:70,grade:'B'},
+    {id:'r7',sid:'s3',subid:'sub1',mid:44,end:76,asgn:19,total:88,grade:'O'},
+    {id:'r8',sid:'s3',subid:'sub2',mid:42,end:74,asgn:18,total:86,grade:'O'},
+    {id:'r9',sid:'s4',subid:'sub5',mid:38,end:62,asgn:16,total:75,grade:'A'},
+    {id:'r10',sid:'s5',subid:'sub5',mid:30,end:50,asgn:12,total:60,grade:'B'},
+  ],
+  assignments:[
+    {id:'as1',subid:'sub1',title:'Implement AVL Tree',due:'2025-04-10',marks:20,fid:'f1',desc:'Implement a self-balancing AVL tree in C++'},
+    {id:'as2',subid:'sub2',title:'Process Scheduling Report',due:'2025-04-15',marks:20,fid:'f1',desc:'Compare FCFS, SJF and Round Robin scheduling algorithms'},
+    {id:'as3',subid:'sub3',title:'ER Diagram Design',due:'2025-04-20',marks:20,fid:'f1',desc:'Design ER diagram for a hospital management system'},
+    {id:'as4',subid:'sub4',title:'Socket Programming Lab',due:'2025-04-25',marks:20,fid:'f1',desc:'Implement a basic TCP client-server program'},
+    {id:'as5',subid:'sub5',title:'ML Model Report',due:'2025-04-18',marks:25,fid:'f2',desc:'Train and evaluate a classification model on IRIS dataset'},
+  ],
+  submissions:[
+    {id:'sb1',asid:'as1',sid:'s1',file:'avl_tree.cpp',submitted:'2025-04-08',marks:17,status:'graded'},
+    {id:'sb2',asid:'as2',sid:'s1',file:'scheduling.pdf',submitted:'2025-04-14',marks:null,status:'submitted'},
+    {id:'sb3',asid:'as1',sid:'s2',file:'avl_s2.cpp',submitted:'2025-04-09',marks:15,status:'graded'},
+    {id:'sb4',asid:'as1',sid:'s3',file:'avl_s3.cpp',submitted:'2025-04-07',marks:19,status:'graded'},
+  ],
+  notifications:[
+    {id:'n1',uid:'u1',title:'Assignment Due Soon',msg:'Process Scheduling Report is due April 15th',time:'2h ago',read:false,type:'warning'},
+    {id:'n2',uid:'u1',title:'Result Published',msg:'DSA Midterm results have been published. Check your score!',time:'1d ago',read:false,type:'success'},
+    {id:'n3',uid:'u1',title:'Attendance Alert',msg:'Your DBMS attendance is 75% — at the minimum threshold.',time:'2d ago',read:true,type:'danger'},
+    {id:'n4',uid:'u1',title:'New Semester Starts',msg:'Semester 6 registration opens April 30th.',time:'3d ago',read:true,type:'info'},
+    {id:'n5',uid:'u2',title:'New Submission',msg:'Arjun Sharma submitted AVL Tree assignment.',time:'3h ago',read:false,type:'info'},
+    {id:'n6',uid:'u2',title:'Grade Pending',msg:'20 students are awaiting grades for Assignment 2.',time:'1d ago',read:false,type:'warning'},
+    {id:'n7',uid:'u3',title:'New Enrollment',msg:'7 new students enrolled in TY CS this semester.',time:'2d ago',read:false,type:'info'},
+    {id:'n8',uid:'u3',title:'System Update',msg:'Portal maintenance scheduled for April 20, 2-4 AM.',time:'3d ago',read:true,type:'warning'},
+  ]
+};
+
+// ═══════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════
+let S = {
+  user: null,
+  page: 'dashboard',
+  modal: null,
+  activeTab: 0,
+  search: '',
+  toggles: {darkMode:true,emailNotif:true,smsNotif:false,twoFa:false},
+  chartInstances: {},
+};
+
+// ═══════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════
+function getStudentId(uid){ return DB.students.find(s=>s.user_id===uid)?.id; }
+function getFacultyId(uid){ return DB.faculty.find(f=>f.user_id===uid)?.id; }
+function pct(a,b){ return b>0?Math.round(a/b*100):0; }
+function subName(id){ return DB.subjects.find(s=>s.id===id)?.name||''; }
+function subCode(id){ return DB.subjects.find(s=>s.id===id)?.code||''; }
+function gradeColor(g){ return {O:'green',A:'blue',B:'purple',C:'amber',F:'red'}[g]||'blue'; }
+function gradeClass(g){ return 'g'+(g||'A'); }
+function badgeClass(type){ return {success:'bg',danger:'br',warning:'ba',info:'bb'}[type]||'bb'; }
+function attColor(p){ if(p>=85)return '#34c98a'; if(p>=75)return '#4f8ef7'; if(p>=60)return '#f59e0b'; return '#f87171'; }
+function roleColor(r){ return {student:'#34c98a',faculty:'#4f8ef7',admin:'#a78bfa'}[r]||'#4f8ef7'; }
+function destroyCharts(){
+  Object.values(S.chartInstances).forEach(c=>{ try{c.destroy()}catch(e){} });
+  S.chartInstances = {};
+}
+function $$(sel){ return document.querySelectorAll(sel); }
+function $(sel){ return document.querySelector(sel); }
+
+// ═══════════════════════════════════
+// RENDER DISPATCH
+// ═══════════════════════════════════
+function render(){
+  destroyCharts();
+  const app = document.getElementById('app');
+  if(!S.user){ app.innerHTML = renderLogin(); attachLogin(); return; }
+  app.innerHTML = renderLayout();
+  attachLayout();
+  renderPage();
+}
+
+// ═══════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════
+function renderLogin(){
+  return `<div class="login-page fade-in">
+    <div class="lcard">
+      <div class="llogo"><div class="llogo-icon">🎓</div><span class="llogo-text">UniERP Portal</span></div>
+      <div class="ltitle">Welcome back</div>
+      <div class="lsub">Sign in to access your institutional dashboard</div>
+      <div class="fgroup"><label class="flabel">Email Address</label>
+        <input class="finput" id="le" type="email" placeholder="you@university.edu" value="student@uni.edu"></div>
+      <div class="fgroup"><label class="flabel">Password</label>
+        <input class="finput" id="lp" type="password" placeholder="••••••••" value="student123"></div>
+      <div class="fgroup"><label class="flabel">Login As</label>
+        <select class="fsel" id="lr">
+          <option value="student">Student</option>
+          <option value="faculty">Faculty</option>
+          <option value="admin">Administrator</option>
+        </select></div>
+      <button class="btn-pri" id="lbtn">Sign In →</button>
+      <div class="demo-wrap">
+        <div class="demo-label">Demo Quick Access</div>
+        <div class="demo-row">
+          <button class="dbtn sel" data-r="student">👨‍🎓 Student</button>
+          <button class="dbtn" data-r="faculty">👩‍🏫 Faculty</button>
+          <button class="dbtn" data-r="admin">🛡️ Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function attachLogin(){
+  document.getElementById('lbtn').onclick = doLogin;
+  document.getElementById('le').addEventListener('keydown',e=>e.key==='Enter'&&doLogin());
+  $$('.dbtn').forEach(b=>b.onclick=()=>{
+    const r=b.dataset.r;
+    $$('.dbtn').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel');
+    const m={student:{e:'student@uni.edu',p:'student123',r:'student'},
+              faculty:{e:'faculty@uni.edu',p:'faculty123',r:'faculty'},
+              admin:{e:'admin@uni.edu',p:'admin123',r:'admin'}}[r];
+    document.getElementById('le').value=m.e;
+    document.getElementById('lp').value=m.p;
+    document.getElementById('lr').value=m.r;
+  });
+}
+function doLogin(){
+  const e=$('#le').value, p=$('#lp').value, r=$('#lr').value;
+  const u=DB.users.find(x=>x.email===e&&x.password===p&&x.role===r);
+  if(u){S.user=u;S.page='dashboard';render();}
+  else alert('Invalid credentials. Use the demo buttons below!');
+}
+
+// ═══════════════════════════════════
+// LAYOUT
+// ═══════════════════════════════════
+const NAV = {
+  student:[
+    {icon:'📊',label:'Dashboard',page:'dashboard'},
+    {icon:'📚',label:'Subjects',page:'subjects'},
+    {icon:'📝',label:'Assignments',page:'assignments'},
+    {icon:'📅',label:'Attendance',page:'attendance'},
+    {icon:'🏆',label:'Exam Results',page:'results'},
+    {icon:'🔔',label:'Notifications',page:'notifications'},
+    {icon:'👤',label:'Profile',page:'profile'},
+    {icon:'⚙️',label:'Settings',page:'settings'},
+  ],
+  faculty:[
+    {icon:'📊',label:'Dashboard',page:'dashboard'},
+    {icon:'📚',label:'My Subjects',page:'subjects'},
+    {icon:'📝',label:'Assignments',page:'assignments'},
+    {icon:'👥',label:'Students',page:'students'},
+    {icon:'📈',label:'Analytics',page:'analytics'},
+    {icon:'🔔',label:'Notifications',page:'notifications'},
+    {icon:'👤',label:'Profile',page:'profile'},
+    {icon:'⚙️',label:'Settings',page:'settings'},
+  ],
+  admin:[
+    {icon:'📊',label:'Dashboard',page:'dashboard'},
+    {icon:'👥',label:'Students',page:'students'},
+    {icon:'👩‍🏫',label:'Faculty',page:'faculty'},
+    {icon:'📚',label:'Subjects',page:'subjects'},
+    {icon:'📊',label:'Reports',page:'reports'},
+    {icon:'🔔',label:'Notifications',page:'notifications'},
+    {icon:'⚙️',label:'Settings',page:'settings'},
+  ]
+};
+
+function renderLayout(){
+  const nav = NAV[S.user.role]||NAV.student;
+  const unread = DB.notifications.filter(n=>n.uid===S.user.id&&!n.read).length;
+  const rc = roleColor(S.user.role);
+  return `
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="slogo">
+        <div class="slogo-ico">🎓</div>
+        <span class="slogo-txt">UniERP</span>
+      </div>
+      <nav class="snav">
+        <div class="snav-sec">Navigation</div>
+        ${nav.map(it=>`<div class="nitem ${S.page===it.page?'active':''}" data-page="${it.page}">
+          <span class="nico">${it.icon}</span><span>${it.label}</span></div>`).join('')}
+        <div style="height:0.8rem"></div>
+        <div class="snav-sec">Account</div>
+        <div class="nitem" id="logout"><span class="nico">🚪</span><span>Logout</span></div>
+      </nav>
+      <div class="sbot">
+        <div class="ucard">
+          <div class="avt" style="background:${rc}22;color:${rc}">${S.user.avatar}</div>
+          <div style="flex:1;min-width:0">
+            <div class="uname">${S.user.name}</div>
+            <div class="urole">${S.user.email}</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="mainwrap">
+      <header class="topbar">
+        <div class="tsearch"><span class="tsi">🔍</span>
+          <input placeholder="Search subjects, students, assignments…" id="gsearch" value="${S.search}"></div>
+        <div class="tsp"></div>
+        <div class="tacts">
+          <span class="rbadge ${S.user.role}">${S.user.role}</span>
+          <div class="nbtn" id="notif-btn">🔔${unread?`<span class="ndot"></span>`:''}</div>
+          <div class="avt" style="background:${rc}22;color:${rc};width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer">${S.user.avatar}</div>
+        </div>
+      </header>
+      <div class="pcontent fade-in" id="page-root"></div>
+    </div>
+  </div>`;
+}
+
+function attachLayout(){
+  $$('.nitem[data-page]').forEach(el=>el.onclick=()=>{
+    S.page=el.dataset.page; S.activeTab=0; render();
+  });
+  document.getElementById('logout').onclick=()=>{S.user=null;S.page='dashboard';render();};
+  document.getElementById('notif-btn').onclick=()=>{
+    S.page='notifications'; render();
+  };
+  const gs = document.getElementById('gsearch');
+  if(gs) gs.oninput=e=>{ S.search=e.target.value; renderPage(); };
+}
+
+// ═══════════════════════════════════
+// PAGE ROUTER
+// ═══════════════════════════════════
+function renderPage(){
+  const root = document.getElementById('page-root');
+  if(!root) return;
+  const role = S.user.role;
+  const page = S.page;
+  if(role==='student'){
+    if(page==='dashboard') renderStudentDashboard(root);
+    else if(page==='subjects') renderStudentSubjects(root);
+    else if(page==='assignments') renderStudentAssignments(root);
+    else if(page==='attendance') renderStudentAttendance(root);
+    else if(page==='results') renderStudentResults(root);
+    else if(page==='notifications') renderNotifications(root);
+    else if(page==='profile') renderProfile(root);
+    else if(page==='settings') renderSettings(root);
+    else root.innerHTML = `<div class="empty"><div class="empty-ico">🚧</div><div class="empty-txt">Page not found</div></div>`;
+  } else if(role==='faculty'){
+    if(page==='dashboard') renderFacultyDashboard(root);
+    else if(page==='subjects') renderFacultySubjects(root);
+    else if(page==='assignments') renderFacultyAssignments(root);
+    else if(page==='students') renderFacultyStudents(root);
+    else if(page==='analytics') renderFacultyAnalytics(root);
+    else if(page==='notifications') renderNotifications(root);
+    else if(page==='profile') renderProfile(root);
+    else if(page==='settings') renderSettings(root);
+    else root.innerHTML = `<div class="empty"><div class="empty-ico">🚧</div><div class="empty-txt">Page not found</div></div>`;
+  } else if(role==='admin'){
+    if(page==='dashboard') renderAdminDashboard(root);
+    else if(page==='students') renderAdminStudents(root);
+    else if(page==='faculty') renderAdminFaculty(root);
+    else if(page==='subjects') renderAdminSubjects(root);
+    else if(page==='reports') renderAdminReports(root);
+    else if(page==='notifications') renderNotifications(root);
+    else if(page==='settings') renderSettings(root);
+    else root.innerHTML = `<div class="empty"><div class="empty-ico">🚧</div><div class="empty-txt">Page not found</div></div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  STUDENT PAGES
+// ═══════════════════════════════════════════════════════════════════
+
+function renderStudentDashboard(root){
+  const sid = getStudentId(S.user.id);
+  const student = DB.students.find(s=>s.id===sid);
+  const att = DB.attendance.filter(a=>a.sid===sid);
+  const res = DB.results.filter(r=>r.sid===sid);
+  const submissions = DB.submissions.filter(sb=>sb.sid===sid);
+  const pending = DB.assignments.filter(as=>att.map(a=>a.subid).includes(as.subid)&&!submissions.find(sb=>sb.asid===as.id));
+  const avgAtt = att.length ? Math.round(att.reduce((a,b)=>a+pct(b.present,b.total),0)/att.length) : 0;
+  const latestScore = res.length ? Math.max(...res.map(r=>r.total)) : 0;
+  const notifs = DB.notifications.filter(n=>n.uid===S.user.id&&!n.read);
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Good morning, ${S.user.name.split(' ')[0]} 👋</div>
+    <div class="psub">Semester 5 · ${student?.year} CS · Roll No: ${student?.rollno}</div></div>
+    <div style="display:flex;gap:8px">
+      <span class="badge bg">CGPA ${student?.cgpa}</span>
+      <span class="badge bb">${student?.credits} Credits</span>
+    </div>
+  </div>
+  <div class="sgrid">
+    <div class="scard"><div class="scard-ic">📚</div><div class="scard-lbl">Enrolled Subjects</div>
+      <div class="scard-val" style="color:var(--blue)">${att.length}</div>
+      <div class="scard-dt">Semester 5</div></div>
+    <div class="scard"><div class="scard-ic">📅</div><div class="scard-lbl">Avg Attendance</div>
+      <div class="scard-val" style="color:${attColor(avgAtt)}">${avgAtt}%</div>
+      <div class="scard-dt ${avgAtt>=75?'up':'dn'}">${avgAtt>=75?'✓ Above threshold':'⚠ Below 75%'}</div></div>
+    <div class="scard"><div class="scard-ic">📝</div><div class="scard-lbl">Pending Assignments</div>
+      <div class="scard-val" style="color:var(--amber)">${pending.length}</div>
+      <div class="scard-dt">${submissions.length} submitted</div></div>
+    <div class="scard"><div class="scard-ic">🏆</div><div class="scard-lbl">Best Score</div>
+      <div class="scard-val" style="color:var(--green)">${latestScore}</div>
+      <div class="scard-dt">Out of 100</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Subject Performance
+        <span class="badge bb">Semester 5</span></div>
+      ${res.map(r=>{
+        const sub = DB.subjects.find(s=>s.id===r.subid);
+        const p = r.total;
+        const c = p>=80?'var(--green)':p>=65?'var(--blue)':p>=50?'var(--amber)':'var(--red)';
+        return `<div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:13px;color:var(--text2)">${sub?.code} — ${sub?.name?.substring(0,30)}</span>
+            <span style="font-size:13px;font-weight:600;color:${c}">${p}/100</span>
+          </div>
+          <div class="prog"><div class="prog-f" style="width:${p}%;background:${c}"></div></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="ctitle">Attendance Overview</div>
+      ${att.map(a=>{
+        const p = pct(a.present,a.total);
+        const sub = DB.subjects.find(s=>s.id===a.subid);
+        return `<div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:13px;color:var(--text2)">${sub?.code}</span>
+            <span style="font-size:13px;font-weight:600;color:${attColor(p)}">${p}% (${a.present}/${a.total})</span>
+          </div>
+          <div class="prog"><div class="prog-f" style="width:${p}%;background:${attColor(p)}"></div></div>
+        </div>`;
+      }).join('')}
+      <div style="height:8px"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--green)">● ≥85% Excellent</span>
+        <span style="font-size:11px;color:var(--blue)">● ≥75% Good</span>
+        <span style="font-size:11px;color:var(--amber)">● ≥60% Low</span>
+        <span style="font-size:11px;color:var(--red)">● &lt;60% Critical</span>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Recent Notifications
+        <button class="btn btn-sm btn-outline" onclick="S.page='notifications';render()">View All</button></div>
+      ${notifs.slice(0,4).map(n=>`
+        <div class="nitm">
+          <div class="ndoti" style="background:${n.type==='success'?'var(--green)':n.type==='danger'?'var(--red)':n.type==='warning'?'var(--amber)':'var(--blue)'}"></div>
+          <div>
+            <div class="ntitle">${n.title}</div>
+            <div class="nmsg">${n.msg}</div>
+            <div class="ntime">${n.time}</div>
+          </div>
+        </div>`).join('')||'<div class="empty"><div class="empty-ico" style="font-size:24px">✅</div><div class="empty-txt">All caught up!</div></div>'}
+    </div>
+    <div class="card">
+      <div class="ctitle">Upcoming Assignments
+        <button class="btn btn-sm btn-outline" onclick="S.page='assignments';render()">View All</button></div>
+      ${pending.slice(0,4).map(as=>{
+        const sub = DB.subjects.find(s=>s.id===as.subid);
+        return `<div class="nitm">
+          <div class="ndoti" style="background:var(--amber)"></div>
+          <div>
+            <div class="ntitle">${as.title}</div>
+            <div class="nmsg">${sub?.code} · Max marks: ${as.marks}</div>
+            <div class="ntime">Due: ${as.due}</div>
+          </div>
+        </div>`;
+      }).join('')||'<div class="empty"><div class="empty-ico" style="font-size:24px">🎉</div><div class="empty-txt">No pending assignments!</div></div>'}
+    </div>
+  </div>`;
+}
+
+function renderStudentSubjects(root){
+  const sid = getStudentId(S.user.id);
+  const att = DB.attendance.filter(a=>a.sid===sid);
+  const res = DB.results.filter(r=>r.sid===sid);
+  const subids = [...new Set(att.map(a=>a.subid))];
+  const subjects = DB.subjects.filter(s=>subids.includes(s.id));
+  const q = S.search.toLowerCase();
+  const filtered = subjects.filter(s=>s.name.toLowerCase().includes(q)||s.code.toLowerCase().includes(q));
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">My Subjects</div><div class="psub">Semester 5 — ${subjects.length} subjects enrolled</div></div>
+  </div>
+  <div class="srow">
+    <input class="sinput" placeholder="Search subjects…" value="${S.search}" id="subSearch">
+  </div>
+  <div class="subgrid">
+    ${filtered.map(sub=>{
+      const a = att.find(a=>a.subid===sub.id);
+      const r = res.find(r=>r.subid===sub.id);
+      const attPct = a ? pct(a.present,a.total) : 0;
+      const fac = DB.faculty.find(f=>f.id===sub.fid);
+      const colors = ['var(--blue)','var(--purple)','var(--teal)','var(--coral)','var(--green)'];
+      const ci = DB.subjects.indexOf(sub)%colors.length;
+      return `<div class="subcrd">
+        <div style="width:36px;height:36px;border-radius:9px;background:${colors[ci]}22;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px">📖</div>
+        <div class="subcode">${sub.code}</div>
+        <div class="subname">${sub.name}</div>
+        <div class="subtags">
+          <span class="subtag badge bb">${sub.credits} Credits</span>
+          <span class="subtag badge ${attPct>=75?'bg':'br'}">${attPct}% Att</span>
+          ${r?`<span class="subtag badge b${gradeColor(r.grade)[0]}">${r.grade} Grade</span>`:''}
+        </div>
+        <div class="div" style="margin:12px 0 10px"></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3)">
+          <span>👩‍🏫 ${fac?.name||'TBA'}</span>
+          <span>${sub.year} Sem ${sub.sem}</span>
+        </div>
+        ${r?`<div class="prog" style="margin-top:10px"><div class="prog-f" style="width:${r.total}%;background:${colors[ci]}"></div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">Score: ${r.total}/100</div>`:''}
+      </div>`;
+    }).join('')}
+  </div>`;
+  document.getElementById('subSearch').oninput=e=>{S.search=e.target.value;renderPage();};
+}
+
+function renderStudentAssignments(root){
+  const sid = getStudentId(S.user.id);
+  const att = DB.attendance.filter(a=>a.sid===sid);
+  const subids = att.map(a=>a.subid);
+  const myAssignments = DB.assignments.filter(as=>subids.includes(as.subid));
+  const submissions = DB.submissions.filter(sb=>sb.sid===sid);
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Assignments</div><div class="psub">${myAssignments.length} assignments across ${subids.length} subjects</div></div>
+  </div>
+  <div class="tabs">
+    <div class="tab ${S.activeTab===0?'active':''}" onclick="S.activeTab=0;renderPage()">All (${myAssignments.length})</div>
+    <div class="tab ${S.activeTab===1?'active':''}" onclick="S.activeTab=1;renderPage()">Pending (${myAssignments.filter(a=>!submissions.find(s=>s.asid===a.id)).length})</div>
+    <div class="tab ${S.activeTab===2?'active':''}" onclick="S.activeTab=2;renderPage()">Submitted (${submissions.length})</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:1rem">
+    ${myAssignments.filter(as=>{
+      if(S.activeTab===1) return !submissions.find(s=>s.asid===as.id);
+      if(S.activeTab===2) return !!submissions.find(s=>s.asid===as.id);
+      return true;
+    }).map(as=>{
+      const sub = DB.subjects.find(s=>s.id===as.subid);
+      const sb = submissions.find(s=>s.asid===as.id);
+      const status = sb ? (sb.status==='graded'?'graded':'submitted') : 'pending';
+      const past = new Date(as.due) < new Date('2025-04-12');
+      return `<div class="card" style="margin-bottom:0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <span class="badge ${status==='graded'?'bg':status==='submitted'?'bb':'ba'}">${status}</span>
+              <span class="badge bt">${sub?.code}</span>
+            </div>
+            <div style="font-family:var(--fh);font-size:16px;font-weight:700;margin-bottom:4px">${as.title}</div>
+            <div style="font-size:13px;color:var(--text3);margin-bottom:8px">${as.desc}</div>
+            <div style="display:flex;gap:16px;font-size:12px;color:var(--text3)">
+              <span>📅 Due: ${as.due}</span>
+              <span>📊 Max: ${as.marks} marks</span>
+              ${sb?.marks!=null?`<span style="color:var(--green)">✓ Scored: ${sb.marks}/${as.marks}</span>`:''}
+              ${sb?`<span>📎 ${sb.file}</span>`:''}
+            </div>
+          </div>
+          <div>
+            ${!sb ? `<button class="btn btn-blue btn-sm" onclick="openUploadModal('${as.id}')">📤 Upload</button>` :
+              sb.status==='graded' ? `<div class="gchip ${gradeClass(sb.marks>=as.marks*0.9?'O':sb.marks>=as.marks*0.75?'A':sb.marks>=as.marks*0.6?'B':'C')}">${sb.marks}</div>` :
+              `<span class="badge bb">⏳ Awaiting grade</span>`}
+          </div>
+        </div>
+      </div>`;
+    }).join('') || `<div class="empty"><div class="empty-ico">📭</div><div class="empty-txt">No assignments in this category</div></div>`}
+  </div>`;
+}
+
+function openUploadModal(asid){
+  const as = DB.assignments.find(a=>a.id===asid);
+  const sub = DB.subjects.find(s=>s.id===as?.subid);
+  const overlay = document.createElement('div');
+  overlay.className = 'moverlay';
+  overlay.innerHTML = `
+  <div class="modal fade-in">
+    <button class="mclose" onclick="this.closest('.moverlay').remove()">✕</button>
+    <div class="mtitle">Submit Assignment</div>
+    <div style="margin-bottom:1rem">
+      <div style="font-family:var(--fh);font-size:16px;font-weight:600;margin-bottom:4px">${as?.title}</div>
+      <div style="font-size:13px;color:var(--text3)">${sub?.code} · Max marks: ${as?.marks}</div>
+    </div>
+    <div class="fgroup"><label class="flabel">Assignment File</label>
+      <div class="upzone" onclick="alert('Supabase Storage: File uploaded successfully! In production this uploads to Supabase Storage bucket.')">
+        <div class="upzone-ico">📁</div>
+        <div style="font-size:14px;font-weight:500">Click to select file</div>
+        <div style="font-size:12px;margin-top:4px">PDF, DOCX, ZIP, CPP accepted · Max 50MB</div>
+      </div>
+    </div>
+    <div class="fgroup"><label class="flabel">Notes (optional)</label>
+      <textarea class="finput" rows="3" placeholder="Add a note for your faculty…"></textarea></div>
+    <div class="mfoot">
+      <button class="btn btn-outline" onclick="this.closest('.moverlay').remove()">Cancel</button>
+      <button class="btn btn-green" onclick="submitAssignment('${asid}',this.closest('.moverlay'))">📤 Submit</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+function submitAssignment(asid, overlay){
+  const sid = getStudentId(S.user.id);
+  const as = DB.assignments.find(a=>a.id===asid);
+  DB.submissions.push({id:'sb_'+Date.now(),asid,sid,file:'submission_'+Date.now()+'.pdf',submitted:new Date().toISOString().slice(0,10),marks:null,status:'submitted'});
+  overlay.remove();
+  alert('✅ Assignment submitted successfully! File saved to Supabase Storage.');
+  renderPage();
+}
+
+function renderStudentAttendance(root){
+  const sid = getStudentId(S.user.id);
+  const att = DB.attendance.filter(a=>a.sid===sid);
+  const avgAtt = att.length ? Math.round(att.reduce((a,b)=>a+pct(b.present,b.total),0)/att.length) : 0;
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Attendance Analytics</div><div class="psub">Academic Year 2024–25 · Semester 5</div></div>
+    <div class="badge ${avgAtt>=75?'bg':'br'}" style="font-size:14px;padding:6px 14px">Overall ${avgAtt}%</div>
+  </div>
+  <div class="g2" style="margin-bottom:1rem">
+    <div class="card">
+      <div class="ctitle">Attendance Distribution</div>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#34c98a"></span>Present</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#f87171"></span>Absent</span>
+      </div>
+      <div class="cwrap"><canvas id="pieChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Subject-wise Attendance %</div>
+      <div class="cwrap"><canvas id="barChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Monthly Attendance Trend</div>
+    <div class="cwrap-sm"><canvas id="lineChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Detailed Breakdown</div>
+    <div class="twrap">
+    <table>
+      <thead><tr><th>Subject</th><th>Code</th><th>Present</th><th>Total</th><th>%</th><th>Status</th><th>Lectures Needed</th></tr></thead>
+      <tbody>
+        ${att.map(a=>{
+          const sub = DB.subjects.find(s=>s.id===a.subid);
+          const p = pct(a.present,a.total);
+          const needed = Math.max(0,Math.ceil((0.75*a.total - a.present)/(1-0.75)));
+          return `<tr>
+            <td style="font-weight:500;color:var(--text)">${sub?.name}</td>
+            <td><span class="badge bb">${sub?.code}</span></td>
+            <td>${a.present}</td><td>${a.total}</td>
+            <td style="font-weight:600;color:${attColor(p)}">${p}%</td>
+            <td><span class="badge ${p>=75?'bg':'br'}">${p>=75?'✓ Good':'⚠ Low'}</span></td>
+            <td style="color:${needed>0?'var(--amber)':'var(--green)'}">${needed>0?`Attend ${needed} more`:'Sufficient'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{
+    const total = att.reduce((s,a)=>s+a.total,0);
+    const present = att.reduce((s,a)=>s+a.present,0);
+    S.chartInstances.pie = new Chart(document.getElementById('pieChart'),{
+      type:'doughnut',
+      data:{labels:['Present','Absent'],datasets:[{data:[present,total-present],backgroundColor:['#34c98a','#f87171'],borderWidth:0,hoverOffset:4}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw} lectures`}}}}
+    });
+    S.chartInstances.bar = new Chart(document.getElementById('barChart'),{
+      type:'bar',
+      data:{
+        labels:att.map(a=>DB.subjects.find(s=>s.id===a.subid)?.code||''),
+        datasets:[{label:'Attendance %',data:att.map(a=>pct(a.present,a.total)),backgroundColor:att.map(a=>attColor(pct(a.present,a.total))+'cc'),borderRadius:6}]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,grid:{color:'rgba(46,63,92,0.5)'},ticks:{color:'#6b7f9e',callback:v=>v+'%'}},x:{grid:{display:false},ticks:{color:'#6b7f9e'}}}}
+    });
+    S.chartInstances.line = new Chart(document.getElementById('lineChart'),{
+      type:'line',
+      data:{
+        labels:['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets:[{label:'Monthly %',data:[82,78,85,75,80,avgAtt],borderColor:'#4f8ef7',backgroundColor:'rgba(79,142,247,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#4f8ef7',pointRadius:4}]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:50,max:100,grid:{color:'rgba(46,63,92,0.5)'},ticks:{color:'#6b7f9e',callback:v=>v+'%'}},x:{grid:{display:false},ticks:{color:'#6b7f9e'}}}}
+    });
+  },100);
+}
+
+function renderStudentResults(root){
+  const sid = getStudentId(S.user.id);
+  const student = DB.students.find(s=>s.id===sid);
+  const res = DB.results.filter(r=>r.sid===sid);
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Exam Results</div><div class="psub">Semester 5 · CGPA: ${student?.cgpa}</div></div>
+    <span class="badge bg" style="font-size:13px;padding:6px 14px">CGPA ${student?.cgpa}</span>
+  </div>
+  <div class="card">
+    <div class="ctitle">Semester 5 — Result Summary</div>
+    <div class="twrap">
+    <table>
+      <thead><tr><th>Subject</th><th>Code</th><th>Midterm (50)</th><th>End Sem (80)</th><th>Assignment (20)</th><th>Total (100)</th><th>Grade</th></tr></thead>
+      <tbody>
+        ${res.map(r=>{
+          const sub = DB.subjects.find(s=>s.id===r.subid);
+          return `<tr>
+            <td style="font-weight:500;color:var(--text);min-width:200px">${sub?.name}</td>
+            <td><span class="badge bb">${sub?.code}</span></td>
+            <td>${r.mid}/50</td>
+            <td>${r.end}/80</td>
+            <td>${r.asgn}/20</td>
+            <td style="font-weight:700;color:${r.total>=80?'var(--green)':r.total>=65?'var(--blue)':r.total>=50?'var(--amber)':'var(--red)'}">${r.total}</td>
+            <td><div class="gchip ${gradeClass(r.grade)}">${r.grade}</div></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+      <tfoot>
+        <tr style="background:var(--bg3)">
+          <td colspan="5" style="font-weight:600;color:var(--text);text-align:right;padding:12px">Semester GPA</td>
+          <td style="font-weight:700;color:var(--blue);font-size:16px">${student?.cgpa}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Grade Distribution</div>
+      <div class="cwrap"><canvas id="gradeChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Previous Semesters</div>
+      ${[{sem:'Sem 4',sgpa:8.5,credits:24},{sem:'Sem 3',sgpa:8.2,credits:22},{sem:'Sem 2',sgpa:7.8,credits:20},{sem:'Sem 1',sgpa:8.0,credits:20}].map(s=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px;color:var(--text2)">${s.sem}</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="prog" style="width:80px"><div class="prog-f" style="width:${s.sgpa*10}%;background:var(--blue)"></div></div>
+            <span style="font-size:14px;font-weight:600;color:var(--blue)">${s.sgpa}</span>
+            <span class="badge bb">${s.credits} cr</span>
+          </div>
+        </div>`).join('')}
+      <div style="padding-top:12px;font-size:13px;color:var(--text3)">Cumulative CGPA: <strong style="color:var(--text)">${student?.cgpa}</strong></div>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{
+    const grades = {O:0,A:0,B:0,C:0,F:0};
+    res.forEach(r=>grades[r.grade]=(grades[r.grade]||0)+1);
+    S.chartInstances.grade = new Chart(document.getElementById('gradeChart'),{
+      type:'bar',
+      data:{
+        labels:Object.keys(grades),
+        datasets:[{data:Object.values(grades),backgroundColor:['#34c98a','#4f8ef7','#a78bfa','#f59e0b','#f87171'],borderRadius:8}]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(46,63,92,0.5)'},ticks:{color:'#6b7f9e',stepSize:1}},x:{grid:{display:false},ticks:{color:'#6b7f9e'}}}}
+    });
+  },100);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  FACULTY PAGES
+// ═══════════════════════════════════════════════════════════════════
+
+function renderFacultyDashboard(root){
+  const fac = DB.faculty.find(f=>f.user_id===S.user.id);
+  const subs = DB.subjects.filter(s=>fac?.subs.includes(s.id));
+  const assignments = DB.assignments.filter(a=>fac?.subs.includes(a.subid));
+  const submissions = DB.submissions.filter(sb=>assignments.find(a=>a.id===sb.asid));
+  const pending = submissions.filter(s=>s.status==='submitted').length;
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Faculty Dashboard</div>
+    <div class="psub">${fac?.desig} · ${fac?.dept} Department · ${fac?.empid}</div></div>
+    <button class="btn btn-blue" onclick="openAddAssignment()">+ New Assignment</button>
+  </div>
+  <div class="sgrid">
+    <div class="scard"><div class="scard-ic">📚</div><div class="scard-lbl">Subjects Teaching</div>
+      <div class="scard-val" style="color:var(--blue)">${subs.length}</div>
+      <div class="scard-dt">Semester 5</div></div>
+    <div class="scard"><div class="scard-ic">👥</div><div class="scard-lbl">Total Students</div>
+      <div class="scard-val" style="color:var(--purple)">${DB.students.filter(s=>s.year==='TY').length}</div>
+      <div class="scard-dt">TY CS Section</div></div>
+    <div class="scard"><div class="scard-ic">📝</div><div class="scard-lbl">Assignments Given</div>
+      <div class="scard-val" style="color:var(--amber)">${assignments.length}</div>
+      <div class="scard-dt">${submissions.length} total submissions</div></div>
+    <div class="scard"><div class="scard-ic">⏳</div><div class="scard-lbl">Pending Grading</div>
+      <div class="scard-val" style="color:${pending>0?'var(--red)':'var(--green)'}">${pending}</div>
+      <div class="scard-dt ${pending>0?'dn':'up'}">${pending>0?'Action needed':'All graded ✓'}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">My Subjects</div>
+      ${subs.map(s=>`
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+          <div>
+            <div style="font-weight:600;color:var(--text);margin-bottom:2px">${s.name}</div>
+            <div style="font-size:12px;color:var(--text3)">${s.code} · ${s.credits} credits · ${s.year}</div>
+          </div>
+          <span class="badge bb">Sem ${s.sem}</span>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="ctitle">Recent Submissions</div>
+      ${submissions.slice(-5).reverse().map(sb=>{
+        const as = assignments.find(a=>a.id===sb.asid);
+        const st = DB.students.find(s=>s.id===sb.sid);
+        return `<div class="nitm">
+          <div class="ndoti" style="background:${sb.status==='graded'?'var(--green)':'var(--amber)'}"></div>
+          <div>
+            <div class="ntitle">${st?.name}</div>
+            <div class="nmsg">${as?.title} · ${sb.file}</div>
+            <div style="display:flex;gap:8px;margin-top:3px">
+              <span class="badge ${sb.status==='graded'?'bg':'ba'}">${sb.status}</span>
+              ${sb.marks!=null?`<span class="badge bb">${sb.marks} marks</span>`:''}
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Class Performance Overview</div>
+    <div class="cwrap-sm"><canvas id="perfChart"></canvas></div>
+  </div>`;
+
+  setTimeout(()=>{
+    const labels = subs.map(s=>s.code);
+    const avgMarks = subs.map(s=>{
+      const r = DB.results.filter(r=>r.subid===s.id);
+      return r.length?Math.round(r.reduce((a,b)=>a+b.total,0)/r.length):0;
+    });
+    S.chartInstances.perf = new Chart(document.getElementById('perfChart'),{
+      type:'bar',
+      data:{labels,datasets:[{label:'Avg Score',data:avgMarks,backgroundColor:'#4f8ef7bb',borderRadius:8}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,grid:{color:'rgba(46,63,92,0.5)'},ticks:{color:'#6b7f9e'}},x:{grid:{display:false},ticks:{color:'#6b7f9e'}}}}
+    });
+  },100);
+}
+
+function renderFacultySubjects(root){
+  const fac = DB.faculty.find(f=>f.user_id===S.user.id);
+  const subs = DB.subjects.filter(s=>fac?.subs.includes(s.id));
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">My Subjects</div><div class="psub">Managing ${subs.length} subjects this semester</div></div>
+    <button class="btn btn-blue" onclick="alert('Add Subject: In production, this creates a new subject entry in Supabase and links it to faculty.')">+ Add Subject</button>
+  </div>
+  <div class="subgrid">
+    ${subs.map(sub=>{
+      const res = DB.results.filter(r=>r.subid===sub.id);
+      const avg = res.length?Math.round(res.reduce((a,b)=>a+b.total,0)/res.length):0;
+      const studentCount = DB.attendance.filter(a=>a.subid===sub.id).length;
+      const topGrade = res.filter(r=>r.grade==='O').length;
+      return `<div class="subcrd" style="cursor:default">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span class="badge bb">${sub.code}</span>
+          <span class="badge bt">Sem ${sub.sem}</span>
+        </div>
+        <div class="subname">${sub.name}</div>
+        <div style="display:flex;gap:16px;margin-bottom:12px">
+          <div style="text-align:center"><div style="font-family:var(--fh);font-size:20px;font-weight:700;color:var(--blue)">${studentCount}</div><div style="font-size:11px;color:var(--text3)">Students</div></div>
+          <div style="text-align:center"><div style="font-family:var(--fh);font-size:20px;font-weight:700;color:var(--green)">${avg}</div><div style="font-size:11px;color:var(--text3)">Avg Score</div></div>
+          <div style="text-align:center"><div style="font-family:var(--fh);font-size:20px;font-weight:700;color:var(--amber)">${topGrade}</div><div style="font-size:11px;color:var(--text3)">O Grade</div></div>
+        </div>
+        <div class="prog"><div class="prog-f" style="width:${avg}%;background:var(--blue)"></div></div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px">Class average: ${avg}/100</div>
+        <div class="div" style="margin:10px 0 8px"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm btn-outline" style="flex:1" onclick="alert('View full student list for ${sub.name} with attendance and marks — loads from Supabase with RLS.')">👥 Students</button>
+          <button class="btn btn-sm btn-blue" style="flex:1" onclick="openGradeModal('${sub.id}')">📊 Grade</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openGradeModal(subid){
+  const sub = DB.subjects.find(s=>s.id===subid);
+  const results = DB.results.filter(r=>r.subid===subid);
+  const overlay = document.createElement('div');
+  overlay.className = 'moverlay';
+  overlay.innerHTML = `
+  <div class="modal fade-in" style="max-width:600px">
+    <button class="mclose" onclick="this.closest('.moverlay').remove()">✕</button>
+    <div class="mtitle">Grade Students — ${sub?.name}</div>
+    <div class="tabs" style="margin-bottom:1rem">
+      <div class="tab active">Individual Grading</div>
+      <div class="tab" onclick="alert('CSV Upload: Parse CSV file, validate marks, bulk insert into Supabase results table with transaction safety.')">📄 CSV Bulk Upload</div>
+    </div>
+    <div class="twrap">
+    <table>
+      <thead><tr><th>Student</th><th>Midterm</th><th>End Sem</th><th>Assignment</th><th>Total</th><th>Grade</th></tr></thead>
+      <tbody>
+        ${results.map(r=>{
+          const st = DB.students.find(s=>s.id===r.sid);
+          return `<tr>
+            <td style="color:var(--text);font-weight:500">${st?.name}</td>
+            <td><input style="width:55px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:4px 8px;color:var(--text);font-size:12px" value="${r.mid}" onchange="r.mid=+this.value"></td>
+            <td><input style="width:55px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:4px 8px;color:var(--text);font-size:12px" value="${r.end}" onchange="r.end=+this.value"></td>
+            <td><input style="width:55px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:4px 8px;color:var(--text);font-size:12px" value="${r.asgn}" onchange="r.asgn=+this.value"></td>
+            <td style="font-weight:600;color:var(--blue)">${r.total}</td>
+            <td><div class="gchip ${gradeClass(r.grade)}">${r.grade}</div></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline" onclick="this.closest('.moverlay').remove()">Cancel</button>
+      <button class="btn btn-green" onclick="alert('Marks saved to Supabase! RLS ensures only faculty for this subject can write these records.');this.closest('.moverlay').remove()">💾 Save Marks</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+function renderFacultyStudents(root){
+  const fac = DB.faculty.find(f=>f.user_id===S.user.id);
+  const q = S.search.toLowerCase();
+  const students = DB.students.filter(s=>
+    (s.name.toLowerCase().includes(q)||s.rollno.toLowerCase().includes(q))
+  );
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Students</div><div class="psub">${DB.students.length} total students in department</div></div>
+    <button class="btn btn-blue" onclick="alert('Export: Generate CSV of student data with RLS-filtered results from Supabase.')">📥 Export CSV</button>
+  </div>
+  <div class="srow">
+    <input class="sinput" placeholder="Search by name or roll number…" value="${S.search}" id="stSearch">
+    <select class="finput" style="max-width:120px;flex:none;padding:8px 12px" id="yearFilter">
+      <option>All Years</option><option>FY</option><option>SY</option><option>TY</option><option>BE</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0">
+  <div class="twrap">
+  <table>
+    <thead><tr><th>Student</th><th>Roll No</th><th>Year</th><th>CGPA</th><th>Credits</th><th>Avg Attendance</th><th>Actions</th></tr></thead>
+    <tbody>
+      ${students.map(st=>{
+        const att = DB.attendance.filter(a=>a.sid===st.id);
+        const avg = att.length?Math.round(att.reduce((a,b)=>a+pct(b.present,b.total),0)/att.length):0;
+        return `<tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="avt" style="width:30px;height:30px;background:var(--blue-bg);color:var(--blue);font-size:11px">${st.name.split(' ').map(n=>n[0]).join('')}</div>
+              <span style="font-weight:500;color:var(--text)">${st.name}</span>
+            </div>
+          </td>
+          <td><code style="font-size:12px;background:var(--bg3);padding:2px 6px;border-radius:4px">${st.rollno}</code></td>
+          <td><span class="badge bb">${st.year}</span></td>
+          <td style="font-weight:600;color:${st.cgpa>=8.5?'var(--green)':st.cgpa>=7?'var(--blue)':'var(--amber)'}">${st.cgpa}</td>
+          <td>${st.credits}</td>
+          <td><span style="color:${attColor(avg)};font-weight:600">${avg||'N/A'}${avg?'%':''}</span></td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm btn-outline" onclick="alert('View full profile of ${st.name} — loads all results, attendance, and submissions from Supabase.')">View</button>
+              <button class="btn btn-sm btn-blue" onclick="alert('Grade ${st.name}: Open individual grading panel.')">Grade</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>
+  </div></div>`;
+  document.getElementById('stSearch').oninput=e=>{S.search=e.target.value;renderPage();};
+}
+
+function renderFacultyAssignments(root){
+  const fac = DB.faculty.find(f=>f.user_id===S.user.id);
+  const assignments = DB.assignments.filter(a=>fac?.subs.includes(a.subid));
+  const submissions = DB.submissions;
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Assignments</div><div class="psub">${assignments.length} assignments created</div></div>
+    <button class="btn btn-blue" onclick="openAddAssignment()">+ Create Assignment</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:1rem">
+    ${assignments.map(as=>{
+      const sub = DB.subjects.find(s=>s.id===as.subid);
+      const subs = submissions.filter(s=>s.asid===as.id);
+      const graded = subs.filter(s=>s.status==='graded').length;
+      const avgMarks = graded?Math.round(subs.filter(s=>s.marks!=null).reduce((a,b)=>a+b.marks,0)/graded):0;
+      return `<div class="card" style="margin-bottom:0">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <span class="badge bt">${sub?.code}</span>
+              <span class="badge ba">Due: ${as.due}</span>
+              <span class="badge bb">${as.marks} marks</span>
+            </div>
+            <div style="font-family:var(--fh);font-size:16px;font-weight:700;margin-bottom:4px">${as.title}</div>
+            <div style="font-size:13px;color:var(--text3);margin-bottom:12px">${as.desc}</div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+              <div style="text-align:center;background:var(--bg3);padding:8px 16px;border-radius:8px">
+                <div style="font-family:var(--fh);font-size:20px;font-weight:700;color:var(--blue)">${subs.length}</div>
+                <div style="font-size:11px;color:var(--text3)">Submissions</div>
+              </div>
+              <div style="text-align:center;background:var(--bg3);padding:8px 16px;border-radius:8px">
+                <div style="font-family:var(--fh);font-size:20px;font-weight:700;color:var(--green)">${graded}</div>
+                <div style="font-size:11px;color:var(--text3)">Graded</div>
+              </div>
+              <div style="text-align:center;background:var(--bg3);padding:8px 16px;border-radius:8px">
+                <div style="font-family:var(--fh);font-size:20px;font-weight:700;color:${subs.length-graded>0?'var(--amber)':'var(--green)'}">${subs.length-graded}</div>
+                <div style="font-size:11px;color:var(--text3)">Pending</div>
+              </div>
+              ${graded>0?`<div style="text-align:center;background:var(--bg3);padding:8px 16px;border-radius:8px">
+                <div style="font-family:var(--fh);font-size:20px;font-weight:700;color:var(--purple)">${avgMarks}</div>
+                <div style="font-size:11px;color:var(--text3)">Avg Score</div>
+              </div>`:''}
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm btn-outline" onclick="openGradeModal('${as.subid}')">📊 Grade</button>
+            <button class="btn btn-sm btn-blue" onclick="alert('View all submissions for: ${as.title}')">📋 Submissions</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openAddAssignment(){
+  const fac = DB.faculty.find(f=>f.user_id===S.user.id);
+  const subs = DB.subjects.filter(s=>fac?.subs.includes(s.id));
+  const overlay = document.createElement('div');
+  overlay.className = 'moverlay';
+  overlay.innerHTML = `
+  <div class="modal fade-in">
+    <button class="mclose" onclick="this.closest('.moverlay').remove()">✕</button>
+    <div class="mtitle">Create New Assignment</div>
+    <div class="fgroup"><label class="flabel">Subject</label>
+      <select class="fsel" id="asSubject">${subs.map(s=>`<option value="${s.id}">${s.code} — ${s.name}</option>`).join('')}</select></div>
+    <div class="fgroup"><label class="flabel">Assignment Title</label>
+      <input class="finput" id="asTitle" placeholder="e.g. Implement Hash Map from scratch"></div>
+    <div class="fgroup"><label class="flabel">Description</label>
+      <textarea class="finput" id="asDesc" rows="3" placeholder="Describe the task requirements…"></textarea></div>
+    <div class="g2" style="gap:12px">
+      <div class="fgroup"><label class="flabel">Due Date</label>
+        <input class="finput" id="asDue" type="date" value="2025-04-30"></div>
+      <div class="fgroup"><label class="flabel">Max Marks</label>
+        <input class="finput" id="asMrk" type="number" value="20" min="1" max="100"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline" onclick="this.closest('.moverlay').remove()">Cancel</button>
+      <button class="btn btn-green" onclick="createAssignment(this.closest('.moverlay'))">✓ Create</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+function createAssignment(overlay){
+  const subid = document.getElementById('asSubject').value;
+  const title = document.getElementById('asTitle').value;
+  const desc = document.getElementById('asDesc').value;
+  const due = document.getElementById('asDue').value;
+  const marks = +document.getElementById('asMrk').value;
+  if(!title||!due){alert('Please fill required fields');return;}
+  DB.assignments.push({id:'as_'+Date.now(),subid,title,due,marks,fid:'f1',desc});
+  overlay.remove();
+  alert('✅ Assignment created! Supabase INSERT executed with faculty_id RLS policy.');
+  renderPage();
+}
+
+function renderFacultyAnalytics(root){
+  const fac = DB.faculty.find(f=>f.user_id===S.user.id);
+  const subs = DB.subjects.filter(s=>fac?.subs.includes(s.id));
+  const allRes = DB.results.filter(r=>fac?.subs.includes(r.subid));
+  const gradeCount = {O:0,A:0,B:0,C:0,F:0};
+  allRes.forEach(r=>gradeCount[r.grade]=(gradeCount[r.grade]||0)+1);
+  const topStudents = DB.students.filter(s=>fac?.subs.some(sub=>DB.results.find(r=>r.sid===s.id&&r.subid===sub))).sort((a,b)=>b.cgpa-a.cgpa).slice(0,5);
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Analytics</div><div class="psub">Performance insights across ${subs.length} subjects</div></div>
+  </div>
+  <div class="sgrid">
+    <div class="scard"><div class="scard-lbl">Total Assessments</div>
+      <div class="scard-val" style="color:var(--blue)">${allRes.length}</div></div>
+    <div class="scard"><div class="scard-lbl">Class Average</div>
+      <div class="scard-val" style="color:var(--green)">${allRes.length?Math.round(allRes.reduce((a,b)=>a+b.total,0)/allRes.length):0}</div></div>
+    <div class="scard"><div class="scard-lbl">O Grade Count</div>
+      <div class="scard-val" style="color:var(--amber)">${gradeCount.O}</div></div>
+    <div class="scard"><div class="scard-lbl">Pass Rate</div>
+      <div class="scard-val" style="color:var(--teal)">${allRes.length?Math.round((allRes.length-gradeCount.F)/allRes.length*100):0}%</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Grade Distribution</div>
+      <div class="legend">
+        ${Object.entries(gradeCount).map(([g,c])=>`<span class="leg-item"><span class="leg-dot" style="background:${{O:'#34c98a',A:'#4f8ef7',B:'#a78bfa',C:'#f59e0b',F:'#f87171'}[g]}"></span>${g} (${c})</span>`).join('')}
+      </div>
+      <div class="cwrap"><canvas id="gradeDistChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Subject-wise Average</div>
+      <div class="cwrap"><canvas id="subAvgChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Top Performers 🏆</div>
+    <div class="twrap">
+    <table>
+      <thead><tr><th>Rank</th><th>Student</th><th>Roll No</th><th>CGPA</th><th>Performance</th></tr></thead>
+      <tbody>
+        ${topStudents.map((st,i)=>`<tr>
+          <td style="font-family:var(--fh);font-size:16px;font-weight:700;color:${i===0?'var(--amber)':i===1?'var(--text2)':i===2?'var(--coral)':'var(--text3)'}">
+            ${i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`}</td>
+          <td style="font-weight:500;color:var(--text)">${st.name}</td>
+          <td><code style="font-size:12px;background:var(--bg3);padding:2px 6px;border-radius:4px">${st.rollno}</code></td>
+          <td style="font-weight:700;color:var(--blue)">${st.cgpa}</td>
+          <td style="width:150px">
+            <div class="prog"><div class="prog-f" style="width:${st.cgpa*10}%;background:var(--blue)"></div></div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{
+    S.chartInstances.gradeDist = new Chart(document.getElementById('gradeDistChart'),{
+      type:'doughnut',
+      data:{labels:Object.keys(gradeCount),datasets:[{data:Object.values(gradeCount),backgroundColor:['#34c98a','#4f8ef7','#a78bfa','#f59e0b','#f87171'],borderWidth:0,hoverOffset:4}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false}}}
+    });
+    const subAvgs = subs.map(s=>{const r=DB.results.filter(x=>x.subid===s.id);return r.length?Math.round(r.reduce((a,b)=>a+b.total,0)/r.length):0;});
+    S.chartInstances.subAvg = new Chart(document.getElementById('subAvgChart'),{
+      type:'bar',
+      data:{labels:subs.map(s=>s.code),datasets:[{data:subAvgs,backgroundColor:'#a78bfacc',borderRadius:8}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:100,grid:{color:'rgba(46,63,92,0.5)'},ticks:{color:'#6b7f9e'}},x:{grid:{display:false},ticks:{color:'#6b7f9e'}}}}
+    });
+  },100);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  ADMIN PAGES
+// ═══════════════════════════════════════════════════════════════════
+
+function renderAdminDashboard(root){
+  const totalStudents = DB.students.length;
+  const totalFaculty = DB.faculty.length;
+  const totalSubs = DB.subjects.length;
+  const totalAssignments = DB.assignments.length;
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Admin Dashboard</div><div class="psub">System overview · UniERP Portal</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" onclick="alert('Generate system report with all metrics from Supabase')">📊 Report</button>
+      <button class="btn btn-blue" onclick="alert('System settings panel')">⚙️ Settings</button>
+    </div>
+  </div>
+  <div class="sgrid">
+    <div class="scard" style="cursor:pointer" onclick="S.page='students';render()"><div class="scard-ic">👥</div>
+      <div class="scard-lbl">Total Students</div><div class="scard-val" style="color:var(--blue)">${totalStudents}</div>
+      <div class="scard-dt up">↑ 7 new this semester</div></div>
+    <div class="scard" style="cursor:pointer" onclick="S.page='faculty';render()"><div class="scard-ic">👩‍🏫</div>
+      <div class="scard-lbl">Faculty Members</div><div class="scard-val" style="color:var(--purple)">${totalFaculty}</div>
+      <div class="scard-dt">Across 3 departments</div></div>
+    <div class="scard" style="cursor:pointer" onclick="S.page='subjects';render()"><div class="scard-ic">📚</div>
+      <div class="scard-lbl">Active Subjects</div><div class="scard-val" style="color:var(--teal)">${totalSubs}</div>
+      <div class="scard-dt">FY to BE</div></div>
+    <div class="scard"><div class="scard-ic">📝</div>
+      <div class="scard-lbl">Assignments</div><div class="scard-val" style="color:var(--amber)">${totalAssignments}</div>
+      <div class="scard-dt">${DB.submissions.length} submissions</div></div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="ctitle">Students by Year</div>
+      ${['FY','SY','TY','BE'].map(yr=>{
+        const count = DB.students.filter(s=>s.year===yr).length;
+        const max = DB.students.length;
+        return `<div style="margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:13px;color:var(--text2)">${yr} CS</span><span style="font-size:13px;font-weight:600;color:var(--text)">${count}</span></div>
+          <div class="prog"><div class="prog-f" style="width:${count/max*100}%;background:var(--blue)"></div></div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="ctitle">CGPA Distribution</div>
+      <div class="cwrap"><canvas id="cgpaChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">System Health</div>
+      ${[
+        {label:'Database',val:99.9,color:'var(--green)',icon:'🗄️'},
+        {label:'Auth Service',val:100,color:'var(--green)',icon:'🔐'},
+        {label:'Storage',val:87,color:'var(--blue)',icon:'📦'},
+        {label:'API Latency',val:95,color:'var(--green)',icon:'⚡'},
+      ].map(s=>`<div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+          <span style="font-size:13px;color:var(--text2)">${s.icon} ${s.label}</span>
+          <span style="font-size:13px;font-weight:600;color:${s.color}">${s.val}%</span>
+        </div>
+        <div class="prog"><div class="prog-f" style="width:${s.val}%;background:${s.color}"></div></div>
+      </div>`).join('')}
+      <div style="margin-top:8px;padding:8px;background:var(--green-bg);border-radius:8px;font-size:12px;color:var(--green);text-align:center">All systems operational ✓</div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Recent Activity</div>
+      ${[
+        {msg:'Arjun Sharma submitted AVL Tree assignment',time:'2h ago',ico:'📝'},
+        {msg:'New student Nisha Rao enrolled in FY CS',time:'5h ago',ico:'👤'},
+        {msg:'Dr. Priya Mehta published DSA results',time:'1d ago',ico:'📊'},
+        {msg:'Semester 5 assignment deadline extended',time:'2d ago',ico:'📅'},
+      ].map(a=>`<div class="nitm">
+        <div style="font-size:18px">${a.ico}</div>
+        <div><div class="nmsg">${a.msg}</div><div class="ntime">${a.time}</div></div>
+      </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="ctitle">Quick Actions</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        ${[
+          {label:'Add Student',icon:'👤',page:'students'},
+          {label:'Add Faculty',icon:'👩‍🏫',page:'faculty'},
+          {label:'New Subject',icon:'📚',page:'subjects'},
+          {label:'View Reports',icon:'📊',page:'reports'},
+          {label:'Notifications',icon:'🔔',page:'notifications'},
+          {label:'Settings',icon:'⚙️',page:'settings'},
+        ].map(a=>`<button class="btn btn-outline" style="justify-content:flex-start;gap:8px;padding:12px" onclick="S.page='${a.page}';render()">
+          <span style="font-size:18px">${a.icon}</span>${a.label}</button>`).join('')}
+      </div>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{
+    const cgpaBuckets = {'6-7':0,'7-8':0,'8-9':0,'9-10':0};
+    DB.students.forEach(s=>{if(s.cgpa<7)cgpaBuckets['6-7']++;else if(s.cgpa<8)cgpaBuckets['7-8']++;else if(s.cgpa<9)cgpaBuckets['8-9']++;else cgpaBuckets['9-10']++;});
+    S.chartInstances.cgpa = new Chart(document.getElementById('cgpaChart'),{
+      type:'bar',
+      data:{labels:Object.keys(cgpaBuckets),datasets:[{data:Object.values(cgpaBuckets),backgroundColor:['#f87171','#f59e0b','#4f8ef7','#34c98a'],borderRadius:8}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'rgba(46,63,92,0.5)'},ticks:{color:'#6b7f9e',stepSize:1}},x:{grid:{display:false},ticks:{color:'#6b7f9e'}}}}
+    });
+  },100);
+}
+
+function renderAdminStudents(root){
+  const q = S.search.toLowerCase();
+  const students = DB.students.filter(s=>s.name.toLowerCase().includes(q)||s.rollno.toLowerCase().includes(q));
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Student Management</div><div class="psub">${DB.students.length} students enrolled</div></div>
+    <button class="btn btn-blue" onclick="openAddStudent()">+ Add Student</button>
+  </div>
+  <div class="srow">
+    <input class="sinput" placeholder="Search by name or roll no…" value="${S.search}" id="stSrch">
+    <span class="badge bb">${students.length} results</span>
+  </div>
+  <div class="card" style="padding:0">
+  <div class="twrap">
+  <table>
+    <thead><tr><th>Name</th><th>Roll No</th><th>Year</th><th>Branch</th><th>CGPA</th><th>Credits</th><th>Actions</th></tr></thead>
+    <tbody>
+      ${students.map(st=>`<tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="avt" style="width:32px;height:32px;background:var(--blue-bg);color:var(--blue);font-size:11px">${st.name.split(' ').map(n=>n[0]).join('')}</div>
+            <span style="font-weight:500;color:var(--text)">${st.name}</span>
+          </div>
+        </td>
+        <td><code style="font-size:12px;background:var(--bg3);padding:2px 6px;border-radius:4px">${st.rollno}</code></td>
+        <td><span class="badge bb">${st.year}</span></td>
+        <td><span class="badge bt">${st.branch}</span></td>
+        <td style="font-weight:600;color:${st.cgpa>=8.5?'var(--green)':st.cgpa>=7?'var(--blue)':'var(--amber)'}">${st.cgpa}</td>
+        <td>${st.credits}</td>
+        <td>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm btn-outline" onclick="alert('Edit student ${st.name}: CRUD operation on Supabase students table with admin RLS')">Edit</button>
+            <button class="btn btn-sm btn-red" onclick="if(confirm('Remove ${st.name}?')){const i=DB.students.indexOf(DB.students.find(s=>s.id==='${st.id}'));if(i>-1)DB.students.splice(i,1);renderPage();}">Remove</button>
+          </div>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+  </div></div>`;
+  document.getElementById('stSrch').oninput=e=>{S.search=e.target.value;renderPage();};
+}
+
+function openAddStudent(){
+  const overlay = document.createElement('div');
+  overlay.className = 'moverlay';
+  overlay.innerHTML = `
+  <div class="modal fade-in">
+    <button class="mclose" onclick="this.closest('.moverlay').remove()">✕</button>
+    <div class="mtitle">Add New Student</div>
+    <div class="fgroup"><label class="flabel">Full Name</label><input class="finput" id="sn" placeholder="Rahul Sharma"></div>
+    <div class="fgroup"><label class="flabel">Email</label><input class="finput" id="se" type="email" placeholder="rahul@uni.edu"></div>
+    <div class="g2" style="gap:12px">
+      <div class="fgroup"><label class="flabel">Year</label>
+        <select class="fsel" id="sy"><option>FY</option><option>SY</option><option>TY</option><option>BE</option></select></div>
+      <div class="fgroup"><label class="flabel">Branch</label>
+        <select class="fsel" id="sb"><option>CS</option><option>IT</option><option>EXTC</option></select></div>
+    </div>
+    <div class="fgroup"><label class="flabel">Roll Number</label><input class="finput" id="sr" placeholder="CS2024010"></div>
+    <div class="mfoot">
+      <button class="btn btn-outline" onclick="this.closest('.moverlay').remove()">Cancel</button>
+      <button class="btn btn-green" onclick="addStudent(this.closest('.moverlay'))">✓ Add Student</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+function addStudent(overlay){
+  const name = document.getElementById('sn').value;
+  const rollno = document.getElementById('sr').value;
+  const year = document.getElementById('sy').value;
+  const branch = document.getElementById('sb').value;
+  if(!name||!rollno){alert('Please fill all required fields');return;}
+  DB.students.push({id:'s_'+Date.now(),user_id:null,rollno,year,branch,cgpa:0,credits:0,name});
+  overlay.remove();
+  alert('✅ Student added! Supabase INSERT to users + students tables. Auth invitation email sent.');
+  renderPage();
+}
+
+function renderAdminFaculty(root){
+  const q = S.search.toLowerCase();
+  const faculty = DB.faculty.filter(f=>f.name.toLowerCase().includes(q)||f.empid.toLowerCase().includes(q));
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Faculty Management</div><div class="psub">${DB.faculty.length} faculty members</div></div>
+    <button class="btn btn-blue" onclick="openAddFaculty()">+ Add Faculty</button>
+  </div>
+  <div class="srow">
+    <input class="sinput" placeholder="Search faculty…" value="${S.search}" id="facSrch">
+  </div>
+  <div class="subgrid">
+    ${faculty.map(f=>{
+      const subs = DB.subjects.filter(s=>f.subs.includes(s.id));
+      return `<div class="subcrd" style="cursor:default">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <div class="avt" style="width:44px;height:44px;background:var(--purple-bg);color:var(--purple);font-size:14px">${f.name.split(' ').filter((n,i)=>i===0||i===f.name.split(' ').length-1).map(n=>n[0]).join('')}</div>
+          <div>
+            <div style="font-family:var(--fh);font-weight:700;font-size:15px">${f.name}</div>
+            <div style="font-size:12px;color:var(--text3)">${f.desig}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <span class="badge bp">${f.dept} Dept</span>
+          <span class="badge bb">${f.empid}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:6px">Teaching ${subs.length} subjects:</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          ${subs.slice(0,3).map(s=>`<div style="font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px"><span class="badge bt" style="font-size:10px">${s.code}</span>${s.name.substring(0,25)}</div>`).join('')}
+        </div>
+        <div class="div" style="margin:10px 0 8px"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm btn-outline" style="flex:1" onclick="alert('Edit faculty ${f.name}: Update department, designation, assigned subjects in Supabase')">Edit</button>
+          <button class="btn btn-sm btn-blue" style="flex:1" onclick="alert('View analytics for ${f.name}')">Analytics</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+  document.getElementById('facSrch').oninput=e=>{S.search=e.target.value;renderPage();};
+}
+
+function openAddFaculty(){
+  const overlay = document.createElement('div');
+  overlay.className = 'moverlay';
+  overlay.innerHTML = `
+  <div class="modal fade-in">
+    <button class="mclose" onclick="this.closest('.moverlay').remove()">✕</button>
+    <div class="mtitle">Add Faculty Member</div>
+    <div class="fgroup"><label class="flabel">Full Name</label><input class="finput" id="fn" placeholder="Dr. Firstname Lastname"></div>
+    <div class="fgroup"><label class="flabel">Email</label><input class="finput" id="fe" type="email" placeholder="faculty@uni.edu"></div>
+    <div class="fgroup"><label class="flabel">Designation</label>
+      <select class="fsel" id="fd"><option>Assistant Professor</option><option>Associate Professor</option><option>Professor</option><option>Visiting Faculty</option></select></div>
+    <div class="g2" style="gap:12px">
+      <div class="fgroup"><label class="flabel">Department</label>
+        <select class="fsel" id="fdept"><option>CS</option><option>IT</option><option>EXTC</option><option>Mech</option></select></div>
+      <div class="fgroup"><label class="flabel">Employee ID</label><input class="finput" id="feid" placeholder="FAC004"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline" onclick="this.closest('.moverlay').remove()">Cancel</button>
+      <button class="btn btn-green" onclick="addFaculty(this.closest('.moverlay'))">✓ Add Faculty</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+function addFaculty(overlay){
+  const name = document.getElementById('fn').value;
+  const empid = document.getElementById('feid').value;
+  const desig = document.getElementById('fd').value;
+  const dept = document.getElementById('fdept').value;
+  if(!name||!empid){alert('Please fill all required fields');return;}
+  DB.faculty.push({id:'f_'+Date.now(),user_id:null,empid,dept,desig,name,subs:[]});
+  overlay.remove();
+  alert('✅ Faculty added! Supabase Auth invite sent. Role "faculty" assigned via RLS policy.');
+  renderPage();
+}
+
+function renderAdminSubjects(root){
+  const q = S.search.toLowerCase();
+  const subs = DB.subjects.filter(s=>s.name.toLowerCase().includes(q)||s.code.toLowerCase().includes(q));
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Subject Management</div><div class="psub">${DB.subjects.length} subjects across all years</div></div>
+    <button class="btn btn-blue" onclick="openAddSubject()">+ Add Subject</button>
+  </div>
+  <div class="srow">
+    <input class="sinput" placeholder="Search subjects…" value="${S.search}" id="subSrch">
+    <span class="badge bb">${subs.length} results</span>
+  </div>
+  <div class="card" style="padding:0">
+  <div class="twrap">
+  <table>
+    <thead><tr><th>Code</th><th>Subject Name</th><th>Year</th><th>Semester</th><th>Credits</th><th>Faculty</th><th>Students</th><th>Actions</th></tr></thead>
+    <tbody>
+      ${subs.map(sub=>{
+        const fac = DB.faculty.find(f=>f.id===sub.fid);
+        const studCount = DB.attendance.filter(a=>a.subid===sub.id).length;
+        return `<tr>
+          <td><span class="badge bt">${sub.code}</span></td>
+          <td style="font-weight:500;color:var(--text);min-width:200px">${sub.name}</td>
+          <td><span class="badge bb">${sub.year}</span></td>
+          <td>Semester ${sub.sem}</td>
+          <td style="font-weight:600;color:var(--text)">${sub.credits}</td>
+          <td style="font-size:12px;color:var(--text2)">${fac?.name||'Unassigned'}</td>
+          <td>${studCount}</td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-sm btn-outline" onclick="alert('Edit ${sub.name}: Update faculty assignment, credits, and details in Supabase')">Edit</button>
+              <button class="btn btn-sm btn-red" onclick="if(confirm('Delete ${sub.name}?')){const i=DB.subjects.findIndex(s=>s.id==='${sub.id}');if(i>-1)DB.subjects.splice(i,1);renderPage();}">Delete</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody>
+  </table>
+  </div></div>`;
+  document.getElementById('subSrch').oninput=e=>{S.search=e.target.value;renderPage();};
+}
+
+function openAddSubject(){
+  const overlay = document.createElement('div');
+  overlay.className = 'moverlay';
+  overlay.innerHTML = `
+  <div class="modal fade-in">
+    <button class="mclose" onclick="this.closest('.moverlay').remove()">✕</button>
+    <div class="mtitle">Add New Subject</div>
+    <div class="fgroup"><label class="flabel">Subject Name</label><input class="finput" id="sname" placeholder="e.g. Machine Learning"></div>
+    <div class="g2" style="gap:12px">
+      <div class="fgroup"><label class="flabel">Subject Code</label><input class="finput" id="scode" placeholder="CS401"></div>
+      <div class="fgroup"><label class="flabel">Credits</label><input class="finput" id="scr" type="number" min="1" max="6" value="4"></div>
+    </div>
+    <div class="g2" style="gap:12px">
+      <div class="fgroup"><label class="flabel">Year</label>
+        <select class="fsel" id="syr"><option>FY</option><option>SY</option><option>TY</option><option>BE</option></select></div>
+      <div class="fgroup"><label class="flabel">Semester</label>
+        <select class="fsel" id="ssem"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+    </div>
+    <div class="fgroup"><label class="flabel">Assign Faculty</label>
+      <select class="fsel" id="sfac">${DB.faculty.map(f=>`<option value="${f.id}">${f.name}</option>`).join('')}</select></div>
+    <div class="mfoot">
+      <button class="btn btn-outline" onclick="this.closest('.moverlay').remove()">Cancel</button>
+      <button class="btn btn-green" onclick="addSubject(this.closest('.moverlay'))">✓ Create Subject</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+}
+
+function addSubject(overlay){
+  const name = document.getElementById('sname').value;
+  const code = document.getElementById('scode').value;
+  const credits = +document.getElementById('scr').value;
+  const year = document.getElementById('syr').value;
+  const sem = +document.getElementById('ssem').value;
+  const fid = document.getElementById('sfac').value;
+  if(!name||!code){alert('Please fill all required fields');return;}
+  const id = 'sub_'+Date.now();
+  DB.subjects.push({id,code,name,credits,year,sem,fid});
+  const fac = DB.faculty.find(f=>f.id===fid);
+  if(fac&&!fac.subs.includes(id)) fac.subs.push(id);
+  overlay.remove();
+  alert('✅ Subject created! Supabase INSERT to subjects table, faculty_subjects relationship updated.');
+  renderPage();
+}
+
+function renderAdminReports(root){
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">System Reports</div><div class="psub">Academic Year 2024–25 analytics</div></div>
+    <button class="btn btn-blue" onclick="alert('Export full report as PDF — Supabase Storage upload')">📥 Export PDF</button>
+  </div>
+  <div class="sgrid">
+    <div class="scard"><div class="scard-lbl">Avg CGPA</div>
+      <div class="scard-val" style="color:var(--blue)">${(DB.students.reduce((a,b)=>a+b.cgpa,0)/DB.students.length).toFixed(1)}</div></div>
+    <div class="scard"><div class="scard-lbl">Submission Rate</div>
+      <div class="scard-val" style="color:var(--green)">${Math.round(DB.submissions.length/DB.assignments.length/DB.students.filter(s=>s.user_id).length*100)}%</div></div>
+    <div class="scard"><div class="scard-lbl">Avg Attendance</div>
+      <div class="scard-val" style="color:var(--amber)">${Math.round(DB.attendance.reduce((a,b)=>a+pct(b.present,b.total),0)/DB.attendance.length)}%</div></div>
+    <div class="scard"><div class="scard-lbl">Pass Rate</div>
+      <div class="scard-val" style="color:var(--teal)">${Math.round(DB.results.filter(r=>r.grade!=='F').length/DB.results.length*100)}%</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ctitle">Department-wise Performance</div>
+      <div class="cwrap"><canvas id="deptChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Overall Grade Distribution</div>
+      <div class="cwrap"><canvas id="overallGrade"></canvas></div>
+    </div>
+  </div>`;
+
+  setTimeout(()=>{
+    S.chartInstances.dept = new Chart(document.getElementById('deptChart'),{
+      type:'bar',
+      data:{
+        labels:['FY','SY','TY','BE'],
+        datasets:[{label:'Avg CGPA',data:[7.6,7.9,8.2,8.5],backgroundColor:['#4f8ef7bb','#a78bfabb','#34c98abb','#f59e0bbb'],borderRadius:8}]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:10,grid:{color:'rgba(46,63,92,0.5)'},ticks:{color:'#6b7f9e'}},x:{grid:{display:false},ticks:{color:'#6b7f9e'}}}}
+    });
+    const gc = {O:0,A:0,B:0,C:0,F:0};
+    DB.results.forEach(r=>gc[r.grade]=(gc[r.grade]||0)+1);
+    S.chartInstances.ogrd = new Chart(document.getElementById('overallGrade'),{
+      type:'pie',
+      data:{labels:Object.keys(gc),datasets:[{data:Object.values(gc),backgroundColor:['#34c98a','#4f8ef7','#a78bfa','#f59e0b','#f87171'],borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
+    });
+  },100);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  SHARED PAGES
+// ═══════════════════════════════════════════════════════════════════
+
+function renderNotifications(root){
+  const notifs = DB.notifications.filter(n=>n.uid===S.user.id);
+  notifs.forEach(n=>n.read=true);
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Notifications</div><div class="psub">${notifs.length} notifications</div></div>
+    <button class="btn btn-outline" onclick="DB.notifications.filter(n=>n.uid===S.user.id).forEach(n=>n.read=true);renderPage()">Mark all read</button>
+  </div>
+  <div class="card">
+    ${notifs.length ? notifs.map(n=>`
+      <div class="nitm">
+        <div class="ndoti" style="background:${n.type==='success'?'var(--green)':n.type==='danger'?'var(--red)':n.type==='warning'?'var(--amber)':'var(--blue)'}"></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+            <div>
+              <div class="ntitle">${n.title}</div>
+              <div class="nmsg">${n.msg}</div>
+              <div class="ntime">${n.time}</div>
+            </div>
+            <span class="badge ${badgeClass(n.type)}">${n.type}</span>
+          </div>
+        </div>
+      </div>`).join('') : `<div class="empty"><div class="empty-ico">🎉</div><div class="empty-txt">No notifications</div></div>`}
+  </div>`;
+}
+
+function renderProfile(root){
+  const rc = roleColor(S.user.role);
+  const sid = S.user.role==='student'?getStudentId(S.user.id):null;
+  const student = sid?DB.students.find(s=>s.id===sid):null;
+  const fac = S.user.role==='faculty'?DB.faculty.find(f=>f.user_id===S.user.id):null;
+
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Profile</div><div class="psub">Your institutional account</div></div>
+    <button class="btn btn-blue" onclick="alert('Profile edit saved to Supabase users table')">✏️ Edit Profile</button>
+  </div>
+  <div class="card">
+    <div class="profile-hero">
+      <div class="avt profile-avt" style="background:${rc}22;color:${rc}">${S.user.avatar}</div>
+      <div>
+        <div class="profile-name">${S.user.name}</div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <span class="rbadge ${S.user.role}">${S.user.role}</span>
+          ${student?`<span class="badge bb">${student.rollno}</span><span class="badge bt">${student.year} CS</span>`:''}
+          ${fac?`<span class="badge bp">${fac.desig}</span><span class="badge bb">${fac.empid}</span>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="div"></div>
+    <div class="g2">
+      <div>
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-bottom:4px">Email</div>
+        <div style="font-size:14px">${S.user.email}</div>
+      </div>
+      ${student?`
+      <div><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-bottom:4px">CGPA</div>
+        <div style="font-size:14px;color:var(--blue);font-weight:600">${student.cgpa}</div></div>
+      <div><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-bottom:4px">Total Credits</div>
+        <div style="font-size:14px">${student.credits}</div></div>
+      <div><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-bottom:4px">Branch</div>
+        <div style="font-size:14px">${student.branch}</div></div>`:''}
+      ${fac?`
+      <div><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-bottom:4px">Department</div>
+        <div style="font-size:14px">${fac.dept}</div></div>
+      <div><div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;margin-bottom:4px">Subjects</div>
+        <div style="font-size:14px">${fac.subs.length} subjects</div></div>`:''}
+    </div>
+  </div>
+  ${student?`
+  <div class="card">
+    <div class="ctitle">Academic Summary</div>
+    <div class="sgrid" style="margin-bottom:0">
+      <div class="scard"><div class="scard-lbl">Current Sem</div><div class="scard-val" style="color:var(--blue)">5</div></div>
+      <div class="scard"><div class="scard-lbl">CGPA</div><div class="scard-val" style="color:var(--green)">${student.cgpa}</div></div>
+      <div class="scard"><div class="scard-lbl">Credits Earned</div><div class="scard-val" style="color:var(--purple)">${student.credits}</div></div>
+    </div>
+  </div>`:''}`;
+}
+
+function renderSettings(root){
+  root.innerHTML = `
+  <div class="pheader">
+    <div><div class="ptitle">Settings</div><div class="psub">Manage your preferences</div></div>
+  </div>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="ctitle">Notifications</div>
+    ${[
+      {key:'emailNotif',label:'Email Notifications',sub:'Receive assignment and result updates via email'},
+      {key:'smsNotif',label:'SMS Alerts',sub:'Get attendance alerts via SMS'},
+    ].map(s=>`
+      <div class="setting-row">
+        <div><div style="font-size:14px;font-weight:500;color:var(--text)">${s.label}</div>
+          <div style="font-size:12px;color:var(--text3)">${s.sub}</div></div>
+        <div class="toggle ${S.toggles[s.key]?'on':''}" onclick="S.toggles['${s.key}']=!S.toggles['${s.key}'];this.classList.toggle('on')"></div>
+      </div>`).join('')}
+  </div>
+  <div class="card" style="margin-bottom:1rem">
+    <div class="ctitle">Security</div>
+    ${[
+      {key:'twoFa',label:'Two-Factor Authentication',sub:'Enable 2FA via authenticator app (Supabase Auth MFA)'},
+    ].map(s=>`
+      <div class="setting-row">
+        <div><div style="font-size:14px;font-weight:500;color:var(--text)">${s.label}</div>
+          <div style="font-size:12px;color:var(--text3)">${s.sub}</div></div>
+        <div class="toggle ${S.toggles[s.key]?'on':''}" onclick="S.toggles['${s.key}']=!S.toggles['${s.key}'];this.classList.toggle('on')"></div>
+      </div>`).join('')}
+    <div class="setting-row">
+      <div><div style="font-size:14px;font-weight:500;color:var(--text)">Change Password</div>
+        <div style="font-size:12px;color:var(--text3)">Update your Supabase Auth password</div></div>
+      <button class="btn btn-sm btn-outline" onclick="alert('Password reset email sent via Supabase Auth!')">Reset</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ctitle">About</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">Platform</span><span>UniERP Portal v2.0</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">Backend</span><span>Supabase (PostgreSQL + Auth + Storage)</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">Frontend</span><span>React + Vite + Recharts</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text3)">RLS Policies</span><span style="color:var(--green)">Active ✓</span></div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════
+// BOOT
+// ═══════════════════════════════════
+render();
+</script>
+</body>
+</html>
